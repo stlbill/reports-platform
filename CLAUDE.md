@@ -3,8 +3,11 @@
 Internal business reporting platform for project managers. Node.js/Express apps deployed to Railway, pulling live data from Innergy (ERP) and ComputerEase (accounting). Navy/gold aesthetic throughout.
 
 **GitHub repos:**
+- github.com/stlbill/reports-platform — Monorepo root (shared config, ESLint)
 - github.com/stlbill/JobStatusReport — Job Status Report
 - github.com/stlbill/StepActivityReport — Step Activity Report
+
+**ESLint:** Configured at the monorepo root (`eslint.config.mjs`). Run `npm run lint` from `reports-platform/` to lint all sub-projects. Node globals + `no-console: off` for server files; browser globals for `public/**/*.js`.
 
 ---
 
@@ -167,11 +170,33 @@ railway volume add -m "/app/data"    # run via PowerShell, not bash
 
 **Volume:** Mount at `/app/data` for notes, hidden rows, API keys to survive redeploys.
 
-**GitHub CLI note:** `gh` auth tokens are stored in Windows Credential Manager and not accessible to Claude Code's shell. To push to GitHub from a Claude Code session, generate a classic Personal Access Token (github.com/settings/tokens, `repo` scope) and pass it via `GH_TOKEN`:
+**GitHub push workflow:** SSH is the preferred protocol. Claude Code handles all file work and commits; pushes run from your PowerShell terminal.
+
+**One-time SSH setup (already done):**
+- Key pair: `%USERPROFILE%\.ssh\id_ed25519` (Ed25519, no passphrase)
+- Git configured to use Windows OpenSSH: `git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"`
+- Windows SSH agent service set to start automatically
+- Public key added to github.com/settings/keys
+
+**If `git push` asks for a passphrase after a reboot**, reload the key (no prompt — key has no passphrase):
 ```powershell
-$env:GH_TOKEN = "ghp_..."; gh repo create stlbill/RepoName --public --source=. --remote=origin --push
+& "C:\Windows\System32\OpenSSH\ssh-add.exe" "$env:USERPROFILE\.ssh\id_ed25519"
 ```
-Revoke and regenerate the token after use. To store permanently: run `gh auth login --with-token` in your own PowerShell window and paste the token.
+
+**For each new repo** (run in your PowerShell):
+```powershell
+gh repo create stlbill/RepoName --public --source=. --remote=origin --push
+# or if repo already exists on GitHub:
+git remote add origin git@github.com:stlbill/RepoName.git
+git push -u origin master
+```
+
+**Existing remote URLs (SSH):**
+- `git@github.com:stlbill/reports-platform.git`
+- `git@github.com:stlbill/JobStatusReport.git`
+- `git@github.com:stlbill/StepActivityReport.git`
+
+**If Claude Code needs to create a GitHub repo itself:** provide a temporary classic PAT (github.com/settings/tokens, `repo` scope) inline — `GH_TOKEN="ghp_..." gh repo create ...` — and revoke it after.
 
 **Custom domain:** Registered at Network Solutions.
 1. Railway → Settings → Custom Domain → add `report.company.com`
