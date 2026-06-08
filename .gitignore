@@ -1,0 +1,6 @@
+node_modules/
+
+# Sub-projects have their own repos
+job-status/
+step-activity/
+work-order-history/
