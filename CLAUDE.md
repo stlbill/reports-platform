@@ -9,6 +9,15 @@ Internal business reporting platform for project managers. Node.js/Express apps 
 
 **ESLint:** Configured at the monorepo root (`eslint.config.mjs`). Run `npm run lint` from `reports-platform/` to lint all sub-projects. Node globals + `no-console: off` for server files; browser globals for `public/**/*.js`.
 
+**Shared UI components** live in `shared/` and are served by each report's Express server at `/shared`:
+- `shared/filter-builder.js` — `FilterBuilder` class: Innergy-style nested group filter dialog (draggable, resizable, session-persistent position/size)
+- `shared/filter-builder.css` — Styles for the filter dialog
+
+To add shared files to a new report, add one line to its `server.js`:
+```js
+app.use('/shared', express.static(path.join(__dirname, '..', 'shared')));
+```
+
 ---
 
 ## Platform Vision
