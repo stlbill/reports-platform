@@ -8,7 +8,7 @@ export default [
 
   // Server-side: Node globals, console allowed
   {
-    files: ['**/server.js', 'shared/**/*.js'],
+    files: ['**/server.js', 'start-all.js'],
     languageOptions: {
       globals: globals.node,
     },
@@ -17,11 +17,14 @@ export default [
     },
   },
 
-  // Client-side: browser globals
+  // Client-side: browser globals (public scripts + shared UI components)
   {
-    files: ['**/public/**/*.js'],
+    files: ['**/public/**/*.js', 'shared/**/*.js'],
     languageOptions: {
-      globals: globals.browser,
+      globals: {
+        ...globals.browser,
+        FilterBuilder: 'readonly',
+      },
     },
   },
 ];
