@@ -4,3 +4,6 @@ node_modules/
 job-status/
 step-activity/
 work-order-history/
+
+# Local reference files (API specs, etc.)
+files/
