@@ -54,15 +54,24 @@ Long-term goal: one hosted platform accessible to remote users, expanding to:
 
 **Note:** The `{id}` in work order endpoints is the UUID (`wo.Id`), not the human-readable number (`wo.Number`).
 
-### API Write Limitations (confirmed from docs.json)
+### API Write Limitations (confirmed from docs.json, 2026-12-08)
 
 | Resource | Custom field writes |
 |---|---|
-| Work Orders | ❌ `ProjectWorkOrderEditModel` has `additionalProperties: false` — no `CustomFields` |
-| Projects | ❌ Same constraint |
+| Work Orders | ✅ `ProjectWorkOrderEditModel.CustomFields` — array of `CustomFieldUpsertModel` (`{ Name, Value }`). Also on WO create (`ProjectWorkOrderCreateApiModel`, `ProjectWorkOrderCreateEmptyApiModel`) |
+| Projects | ❌ `ProjectEditModel` has `additionalProperties: false` — no `CustomFields` |
 | Opportunities | ✅ Supported via `CustomFieldUpsertModel` (`{ Name, Value }`) |
 
-`wo.MasterNote` is read-only. A support request has been filed with Innergy to add `CustomFields` write support to work order and project edit endpoints.
+**Work order `CustomFields` rules** (`POST /api/projects/workOrders/{workOrderId}/edit`):
+- Omit or `null` → all existing values kept
+- Empty list `[]` → **clears all** custom field values
+- Values must match field type: number (Number/Money), date (Date), option name or id (Dictionary)
+- Unknown field name → rejected
+- `{ Name, Value }` items read from GET endpoints can be sent back unchanged
+- Partial-list behavior is undocumented — to be safe, GET the WO's full `CustomFields`, modify, and send the complete list back
+- On WO create, omitting `CustomFields` inherits values from the project
+
+`wo.MasterNote` is read-only. Innergy added work order custom field writes after our support request; project custom field writes are still unsupported.
 
 ### v2-unstable History Endpoint Notes
 
